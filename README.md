@@ -9,7 +9,7 @@
 - `--reverse` で新しい順に表示
 - `--year` で指定した年だけ表示
 - `--keyword` でキーワード検索
-- 標準入力から読み取り、標準出力へ結果を出力
+- 標準入力から読み取り、標準出力へタブ区切り（TSV）で結果を出力
 - 入力エラーは標準エラー出力へ表示
 
 ## 動作環境
@@ -18,24 +18,39 @@
 - Python 3.12
 - 外部ライブラリ不要
 
+## 取得方法
+
+```bash
+$ git clone https://github.com/s25c1037wg-cmd/histimeline.git
+$ cd histimeline
+```
+
 ## 入力形式
 
 1行につき、日付と出来事をタブで区切ります。
 
 ```text
-
 YYYY-MM-DD<TAB>出来事
-$ cat examples/events.txt | python3 histimeline.py
-$ cat examples/events.txt | python3 histimeline.py --reverse
-$ cat examples/events.txt | python3 histimeline.py --year 1945
-$ cat examples/events.txt | python3 histimeline.py --keyword 戦い
+```
+
+## 使い方
+
+```bash
+$ cat examples/events.txt | ./histimeline
+$ cat examples/events.txt | ./histimeline --reverse
+$ cat examples/events.txt | ./histimeline --year 1945
+$ cat examples/events.txt | ./histimeline --keyword 戦い
 ```
 
 ## 出力例
 
+`cat examples/events.txt | ./histimeline` を実行した場合の出力例です（日付と出来事はタブ区切り）。
+
 ```text
-- 1600-10-21：関ヶ原の戦い
-- 1945-08-15：終戦
+1600-10-21	関ヶ原の戦い
+1868-01-03	王政復古の大号令
+1889-02-11	大日本帝国憲法発布
+1945-08-15	終戦
 ```
 
 ## エラー
