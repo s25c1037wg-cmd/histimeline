@@ -1,6 +1,7 @@
-# Copyright (c) 2026 Yusuke Kimura
+# SPDX-FileCopyrightText: 2026 Yusuke Kimura
 # SPDX-License-Identifier: MIT
 
+import os
 import subprocess
 import sys
 import unittest
@@ -8,8 +9,13 @@ import unittest
 
 class HistimelineTest(unittest.TestCase):
     def run_command(self, text, *arguments):
+        if os.name == "nt":
+            command = [sys.executable, "histimeline", *arguments]
+        else:
+            command = ["./histimeline", *arguments]
+
         return subprocess.run(
-            [sys.executable, "histimeline.py", *arguments],
+            command,
             input=text,
             text=True,
             capture_output=True,
@@ -22,10 +28,26 @@ class HistimelineTest(unittest.TestCase):
             "1868-01-03\t王政復古の大号令\n"
         )
 
+        self.assertEqual(result.returncode, 0)
         self.assertEqual(
             result.stdout,
-            "- 1868-01-03：王政復古の大号令\n"
-            "- 1945-08-15：終戦\n",
+            "1868-01-03\t王政復古の大号令\n"
+            "1945-08-15\t終戦\n",
+        )
+        self.assertEqual(result.stderr, "")
+
+    def test_reverse_option(self):
+        result = self.run_command(
+            "1868-01-03\t王政復古の大号令\n"
+            "1945-08-15\t終戦\n",
+            "--reverse",
+        )
+
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(
+            result.stdout,
+            "1945-08-15\t終戦\n"
+            "1868-01-03\t王政復古の大号令\n",
         )
         self.assertEqual(result.stderr, "")
 
@@ -35,8 +57,9 @@ class HistimelineTest(unittest.TestCase):
             "1945-08-15\t終戦\n"
         )
 
+        self.assertEqual(result.returncode, 0)
         self.assertIn("入力エラー", result.stderr)
-        self.assertEqual(result.stdout, "- 1945-08-15：終戦\n")
+        self.assertEqual(result.stdout, "1945-08-15\t終戦\n")
 
     def test_blank_lines_are_ignored(self):
         result = self.run_command(
@@ -45,7 +68,8 @@ class HistimelineTest(unittest.TestCase):
             "\n"
         )
 
-        self.assertEqual(result.stdout, "- 1945-08-15：終戦\n")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "1945-08-15\t終戦\n")
         self.assertEqual(result.stderr, "")
 
     def test_year_filter(self):
@@ -56,7 +80,8 @@ class HistimelineTest(unittest.TestCase):
             "1945",
         )
 
-        self.assertEqual(result.stdout, "- 1945-08-15：終戦\n")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "1945-08-15\t終戦\n")
         self.assertEqual(result.stderr, "")
 
     def test_keyword_filter(self):
@@ -68,8 +93,10 @@ class HistimelineTest(unittest.TestCase):
             "戦い",
         )
 
-        self.assertEqual(result.stdout, "- 1600-10-21：関ヶ原の戦い\n")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "1600-10-21\t関ヶ原の戦い\n")
         self.assertEqual(result.stderr, "")
+
 
 if __name__ == "__main__":
     unittest.main()

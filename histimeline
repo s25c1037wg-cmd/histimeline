@@ -1,6 +1,6 @@
-# Copyright (c) 2026 Yusuke Kimura
-# SPDX-License-Identifier: MIT
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Yusuke Kimura
+# SPDX-License-Identifier: MIT
 
 import argparse
 import sys
@@ -11,7 +11,7 @@ def read_events(lines, target_year=None, reverse=False, keyword=None):
     events = []
 
     for line_number, line in enumerate(lines, start=1):
-        line = line.rstrip("\n")
+        line = line.rstrip("\r\n")
 
         if not line.strip():
             continue
@@ -71,7 +71,7 @@ def main():
     )
 
     for event_date, event in events:
-        print(f"- {event_date.isoformat()}：{event}")
+        print(f"{event_date.isoformat()}\t{event}")
 
 
 if __name__ == "__main__":
