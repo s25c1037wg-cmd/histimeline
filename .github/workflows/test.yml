@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Yusuke Kimura
+# SPDX-FileCopyrightText: 2026 Yusuke Kimura
 # SPDX-License-Identifier: MIT
 
 name: test
@@ -22,4 +22,3 @@ jobs:
 
       - name: Run tests
         run: python3 -m unittest -v
-
